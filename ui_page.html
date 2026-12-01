@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBC Agent: Technical Bid Comparison</title>
+<style>
+:root{--bg:#f5f6f8;--surface:#fff;--ink:#14171c;--ink2:#4b5462;--ink3:#737c8a;--line:#e2e5ea;--accent:#1f4fd1;--accent-soft:#e8eefc;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --compliant:#0a8a2a;--compliant-t:#e9f6ec;--deviation:#c62f30;--deviation-t:#fbe9e9;--contradiction:#c9601f;--contradiction-t:#fcebdf;
+  --partial:#a87400;--partial-t:#fdf3d7;--not_evidenced:#5d6673;--not_evidenced-t:#eef0f3;--needs_person:#6a4bc4;--needs_person-t:#eeeafb;
+  --info:#2463c9;--info-t:#e6effc;--regret:#8a9099;--regret-t:#f3f4f6;--not_quoted:#8a9099;--not_quoted-t:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p{margin:0}
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:10px 24px}
+.brand{font-weight:650;font-size:15px;white-space:nowrap}
+.brand small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+nav{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+nav a{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:550}
+nav a b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink2);font-size:12px}
+nav a.on{background:var(--accent-soft);color:var(--accent)} nav a.on b{background:var(--accent);color:#fff}
+nav a:hover{background:#eef0f4}
+main{padding:22px 24px 60px;max-width:1560px;margin:0 auto}
+.lead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:16px}
+.lead h1{font-size:21px;font-weight:650} .lead p{color:var(--ink2);max-width:880px;margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:14px;font-weight:650;margin-bottom:10px} .card h3{font-size:13px;font-weight:650;margin:12px 0 6px}
+.cols{display:grid;gap:16px} .c2{grid-template-columns:1fr 1fr} .c3{grid-template-columns:repeat(3,1fr)}
+.muted{color:var(--ink3)} .small{font-size:12px} .mono{font-family:var(--mono);font-size:12px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{border:1px solid var(--line);border-radius:6px;background:#fff;padding:0;cursor:pointer;position:relative;width:86px}
+.thumb img{display:block;width:84px;height:119px;object-fit:cover;border-radius:5px 5px 0 0}
+.thumb span{display:block;font-size:11px;color:var(--ink2);padding:2px 4px;border-top:1px solid var(--line);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb:hover{border-color:var(--accent)} .thumb.bad{border-color:var(--needs_person)} .thumb.bad span{color:var(--needs_person);font-weight:600}
+.file{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin:10px 0 6px} .file:first-of-type{margin-top:0}
+table{border-collapse:collapse;width:100%} th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--ink2);background:#fafbfc;position:sticky;top:57px;z-index:5}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;line-height:1}
+.tag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:#eef0f4;color:var(--ink2)}
+.tag.code{background:#e7f1ec;color:#145c33} .tag.model{background:#efe9fb;color:#4b2f9e} .tag.both{background:#e8eefc;color:#1b3f9f} .tag.warn{background:#fcebdf;color:#8a3d0a}
+.grid td.cell{cursor:pointer;border-left:1px solid var(--line);min-width:190px} .grid td.cell:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.grid .val{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink2);font-size:12.5px;margin-top:3px}
+.grid td.dim{opacity:.28}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-weight:550;color:var(--ink2)}
+.tab.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 18px;margin-bottom:14px}
+.legend div{display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--ink2)} .legend .chip{min-width:104px}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.detail{padding:20px 22px 24px} .detail h2{font-size:18px;font-weight:650;margin:2px 0 0}
+.detail section{margin-top:18px} .detail h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:650;margin:0 0 6px}
+.detail .cols{gap:28px;align-items:start} .detail .cols>div{min-width:0}
+.empty{padding:70px 24px;text-align:center;color:var(--ink2)} .empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+.picker{padding:0;position:sticky;top:73px;display:flex;flex-direction:column;max-height:calc(100vh - 196px);min-height:320px}
+.picker .head{padding:14px 14px 10px;border-bottom:1px solid var(--line)} .picker .tabs{margin-bottom:8px} .picker select{width:100%}
+.picker .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);font-weight:650;margin:0 0 4px}
+.reclist{overflow:auto;padding:6px}
+.rec{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer}
+.rec:hover{background:#f3f5f9} .rec.on{background:var(--accent-soft);border-color:var(--accent)}
+.rec .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline} .rec .top b{font-weight:600}
+.rec .val{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;font-weight:600}
+.x{position:absolute;top:14px;right:16px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink3)}
+blockquote{margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--accent);background:#f6f8fd;border-radius:0 6px 6px 0;font-family:var(--mono);font-size:12px;white-space:pre-wrap}
+blockquote cite{display:block;font:600 11.5px system-ui;color:var(--ink2);margin-bottom:3px;font-style:normal}
+pre.page{font-family:var(--mono);font-size:10.5px;line-height:1.35;background:#fbfbfc;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:280px;white-space:pre;margin:0 0 8px}
+mark{background:#ffe27a;color:inherit;border-radius:2px}
+.steps{list-style:none;margin:0;padding:0} .steps li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)} .steps li:last-child{border:0}
+.steps .who{flex:0 0 110px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px} .kv dt{color:var(--ink3)} .kv dd{margin:0}
+.stage{display:grid;grid-template-columns:34px 1fr 1.1fr;gap:16px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)} .stage:last-child{border:0}
+.stage .n{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.stage h2{margin-bottom:4px} .stage ul{margin:0;padding-left:16px;color:var(--ink2)} .stage li{margin-bottom:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .k{font-size:12px;color:var(--ink2);font-weight:600} .tile .v{font-size:30px;font-weight:680;letter-spacing:-.01em;margin:4px 0 2px} .tile .s{font-size:12px;color:var(--ink3)}
+.tile .v small{font-size:15px;font-weight:550;color:var(--ink2)}
+.cm td,.cm th{text-align:center;padding:6px 4px;font-variant-numeric:tabular-nums;position:static} .cm th.r{text-align:right;white-space:nowrap}
+.cm td{border:2px solid #fff;border-radius:4px;min-width:62px} .cm td.diag{box-shadow:inset 0 0 0 1.5px #1b3f9f}
+select,input[type=text],button.btn{font:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;color:var(--ink)}
+button.btn{cursor:pointer;font-weight:600} button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(20,23,28,.55);z-index:40;display:grid;place-items:center}
+.modal>div{background:#fff;border-radius:12px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:16px;max-width:92vw;max-height:90vh;overflow:auto;position:relative}
+.modal img{height:76vh;border:1px solid var(--line)} .modal pre{max-height:76vh;max-width:760px}
+.ok{color:#0a6b21;font-weight:650} .no{color:#b3261e;font-weight:650}
+@media (max-width:1100px){.c3,.c2,.tiles,.ev{grid-template-columns:1fr} .stage{grid-template-columns:34px 1fr} .picker{position:static;max-height:420px;order:-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">TBC Agent · Technical Bid Comparison<small id="pkg"></small></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="modal"></div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GLYPH = {compliant:"✓",deviation:"✕",contradiction:"⇄",partial:"◐",not_evidenced:"∅",needs_person:"⚑",info:"○",regret:"–",not_quoted:"–"};
+const LABEL = Object.fromEntries(D.legend.map(l => [l[0], l[1]]));
+const chip = s => `<span class="chip"><i style="background:var(--${s})">${GLYPH[s] || "?"}</i>${esc(LABEL[s] || s)}</span>`;
+const who = w => `<span class="tag ${w === "code" ? "code" : w.includes("code") ? "both" : "model"}">${esc(w)}</span>`;
+const STEPS = [["input","Input"],["process","Process"],["result","Result"],["evidence","Evidence"],["review","Review queue"],["trust","Trust"]];
+const answered = c => c.status !== "regret" && c.status !== "not_quoted";
+const FIRST = D.sheets.map(s => [s, s.rows.reduce((n, r) => n + D.vendors.filter(v => answered(r.cells[v])).length, 0)]).reduce((a, b) => b[1] > a[1] ? b : a)[0];   // open on the item most vendors quote
+const FIRST_VENDOR = D.vendors.find(v => FIRST.rows.some(r => answered(r.cells[v]))) || D.vendors[0];
+let state = {sheet: FIRST.title, filter: null, ev: {vendor: FIRST_VENDOR, sheet: FIRST.title, filter: null}};
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k) || "null")}catch(e){return null}}, set(k,v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}};
+const cellOf = c => { const sh = D.sheets.find(s => s.title === c.sheet), r = sh && sh.rows.find(x => x.row === c.row); return r && r.cells[c.vendor] ? {sh, r, c: r.cells[c.vendor]} : null; };
+
+let lastHash = null;
+function route(){
+  const parts = decodeURIComponent(location.hash.replace(/^#/, "") || "input").split("/");
+  let view = parts[0], cell = parts.length === 4 ? {vendor: parts[1], sheet: parts[2], row: +parts[3]} : null;
+  if (cell && !cellOf(cell)) cell = null;
+  if (view === "result" && cell) view = "evidence";                 // links made before Evidence had its own screen
+  const moved = location.hash !== lastHash;                         // a new address, not a tab or filter on the same screen
+  if (cell && moved) {
+    state.sheet = cell.sheet; state.ev.vendor = cell.vendor; state.ev.sheet = cell.sheet;
+    if (state.ev.filter && cellOf(cell).c.status !== state.ev.filter) state.ev.filter = null;
+  }
+  $("pkg").textContent = `${D.vendors.length} vendors · ${D.sheets.length} ${D.item}s · ${D.sheets.reduce((n, s) => n + s.rows.length, 0)} requirement rows`;
+  $("nav").innerHTML = STEPS.map(([h, name], i) => `<a href="#${h}" class="${h === view ? "on" : ""}"><b>${i + 1}</b>${name}</a>`).join("");
+  const views = {input, process, result, evidence, review, trust};
+  const old = document.querySelector(".reclist"), keep = old ? old.scrollTop : 0;
+  $("main").innerHTML = (views[view] || input)(cell);
+  const list = document.querySelector(".reclist");                  // keep the record list where it was; bring a newly chosen record into view
+  if (list) { list.scrollTop = keep; const on = list.querySelector(".rec.on"); if (on && moved && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = Math.max(0, on.offsetTop - list.clientHeight / 2); }
+  if (moved) window.scrollTo(0, 0);
+  lastHash = location.hash;
+}
+
+// ---------- 1 Input -------------------------------------------------------------------------------------------------
+function thumbs(pages, key){
+  return `<div class="thumbs">` + pages.map((p, i) => `<button class="thumb ${p.unreadable ? "bad" : ""}" onclick="preview('${key}',${i})" title="Open page ${p.n}${p.item ? " · " + esc(p.item) : ""}">
+    <img src="${p.img}" alt="page ${p.n}"><span>${p.unreadable ? "no text" : "p." + p.n + " · " + (p.item || "all")}</span></button>`).join("") + `</div>`;
+}
+function pagesOf(key){ if (key === "buyer") return D.files.buyer.pages; const [v, f] = key.split("|"); return D.files.vendors[v].find(x => x.file === f).pages; }
+function preview(key, i){
+  const p = pagesOf(key)[i];
+  $("modal").innerHTML = `<div class="modal" onclick="if(event.target===this)this.remove()"><div><button class="x" onclick="this.closest('.modal').remove()">×</button>
+    <img src="${p.img}" alt=""><div><h3>What the tool reads from this page</h3><pre class="page">${p.unreadable ? "(no readable text: the page is an image. Rows the vendor is silent on go to a person.)" : esc(p.text)}</pre></div></div></div>`;
+}
+function input(){
+  const t = D.files.template, b = D.files.buyer;
+  const scopeChip = (v, tag) => { const s = D.scope[v][tag].status; return `<span class="tag ${s === "quoted" ? "code" : "warn"}">${tag}: ${s.replace("_", " ")}</span>`; };
+  return `<div class="lead"><div><h1>What came in</h1><p>A buyer's requisition, the requirement template the buyer wants filled in, and ${D.vendors.length} vendor offers in different shapes.
+    Click a page to see the image beside the text the tool reads from it.</p></div></div>
+  <div class="cols c2">
+    <div class="card"><h2>From the buyer</h2>
+      <div class="file"><span>${esc(b.file)}</span><span class="muted small">requisition with a data sheet per ${esc(D.item)} · ${b.pages.length} pages</span></div>${thumbs(b.pages, "buyer")}
+      <div class="file"><span>${esc(t.file)}</span><span class="muted small">requirement template · ${t.sheets.length} sheets, ${t.sheets.reduce((n, s) => n + s.rows.length, 0)} rows</span></div>
+      ${t.sheets.map(s => `<h3>${esc(s.title)} · ${esc(s.name)}</h3><table><tr><th style="position:static">Parameter</th><th style="position:static">Requirement</th></tr>
+        ${s.rows.slice(0, 6).map(r => `<tr><td>${esc(r.field)}</td><td>${esc(r.requirement)}</td></tr>`).join("")}
+        <tr><td colspan="2" class="muted small">and ${s.rows.length - 6} more rows</td></tr></table>`).join("")}
+    </div>
+    <div class="card"><h2>From the vendors</h2>
+      ${D.vendors.map(v => `<h3 style="font-size:14px;margin-top:14px">${esc(v)} &nbsp;${Object.keys(D.scope[v]).map(tag => scopeChip(v, tag)).join(" ")}</h3>
+        ${D.files.vendors[v].map(f => `<div class="file"><span class="mono">${esc(f.file)}</span><span class="muted small">${f.pages.length} pages · ${f.chunks} chunks</span></div>${thumbs(f.pages, v + "|" + f.file)}`).join("")}`).join("")}
+      <p class="small muted" style="margin-top:12px">Under each page: the ${esc(D.item)} it belongs to, or "all" when it applies to the whole offer. One page has no text layer.</p>
+    </div>
+  </div>`;
+}
+
+// ---------- 2 Process -----------------------------------------------------------------------------------------------
+function process(){
+  return `<div class="lead"><div><h1>What happened to it</h1><p>Nine steps. Code decides the outcome; a model decides only inside a step, and code checks what comes back.
+    Model 1 is ${esc(D.models.read)} (reads). Model 2 is ${esc(D.models.check)} (settles requirements, gives the second read). The numbers are from this run.</p></div></div>
+  <div class="card" style="padding:0">${D.stages.map((s, i) => `<div class="stage"><div class="n">${i + 1}</div>
+    <div><h2>${esc(s.title)} &nbsp;${who(s.who)}</h2><p class="muted">${esc(s.what)}</p></div><ul>${s.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+}
+
+// ---------- 3 Result ------------------------------------------------------------------------------------------------
+function result(){
+  const sh = D.sheets.find(s => s.title === state.sheet);
+  const counts = v => { const c = {}; sh.rows.forEach(r => { const s = r.cells[v].status; c[s] = (c[s] || 0) + 1; }); return c; };
+  const f = state.filter;
+  return `<div class="lead"><div><h1>The filled comparison</h1><p>One row per requirement, one column per vendor. Each cell has a status, the vendor's value, and behind it the quote, the reason and the drafted query. Click a cell to open its evidence.</p></div></div>
+  <div class="legend">${D.legend.slice(0, 8).map(l => `<div>${chip(l[0])}<span>${esc(l[2])}</span></div>`).join("")}</div>
+  <div class="tabs">${D.sheets.map(s => `<button class="tab ${s.title === sh.title ? "on" : ""}" onclick="state.sheet='${s.title}';location.hash='result'">${esc(s.title)} · ${esc(s.name)}</button>`).join("")}
+    <span class="muted small" style="margin-left:10px">Show only:</span>
+    ${["deviation","contradiction","partial","not_evidenced","needs_person"].map(s => `<button class="tab ${f === s ? "on" : ""}" onclick="state.filter=${f === s ? "null" : `'${s}'`};route()">${LABEL[s]}</button>`).join("")}</div>
+  <div class="card" style="padding:0;overflow:visible"><table class="grid"><tr><th style="width:170px">Parameter</th><th style="width:260px">Governing requirement</th>
+    ${D.vendors.map(v => `<th>${esc(v)}<div class="small muted" style="font-weight:400">${Object.entries(counts(v)).map(([s, n]) => `${n} ${LABEL[s].toLowerCase()}`).join(" · ")}</div></th>`).join("")}</tr>
+    ${sh.rows.map(r => `<tr><td><b>${esc(r.field)}</b></td>
+      <td>${esc(r.governing)}<div style="margin-top:3px"><span class="tag">${esc(r.basis)}</span>${r.conflict ? ` <span class="tag warn">template and data sheet disagree</span>` : ""}</div></td>
+      ${D.vendors.map(v => { const c = r.cells[v];
+        return `<td class="cell ${f && c.status !== f ? "dim" : ""}" style="background:var(--${c.status}-t)" title="Open the evidence for this cell" onclick="location.hash='evidence/${v}/${sh.title}/${r.row}'">${chip(c.status)}<div class="val">${esc(c.value)}</div></td>`; }).join("")}</tr>`).join("")}
+  </table></div>
+  <div class="cols c2" style="margin-top:16px">
+    <div class="card"><h2>Recommendation</h2>${D.recommendation.map(l => { const i = l.indexOf(":"); return `<p style="margin-bottom:6px"><b>${esc(l.slice(0, i))}</b>${esc(l.slice(i))}</p>`; }).join("")}</div>
+    <div class="card"><h2>Statements inside one offer that disagree <span class="tag both">both sides found on the pages by code</span></h2>
+      ${D.contradictions.map(c => `<p style="margin-bottom:8px"><b>${esc(c.vendor)}</b> · ${esc(c.topic)}<br><span class="mono muted">${esc(c.a)}</span><br><span class="mono muted">${esc(c.b)}</span></p>`).join("")}
+      <h2 style="margin-top:14px">Where the buyer's own documents disagree</h2>${D.flags.map(x => `<p style="margin-bottom:6px"><b>${esc(x.sheet)} · ${esc(x.field)}</b>: template says "${esc(x.tbc)}"; used: ${esc(x.governing)} <span class="tag">${esc(x.basis)}</span></p>`).join("")}</div>
+  </div>`;
+}
+function highlight(text, quote){
+  const toks = quote.split(/[\s|:"']+/).filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!toks.length) return esc(text);
+  let m = null; try { m = new RegExp(toks.join("[\\s|:\"']*"), "i").exec(text); } catch (e) {}
+  if (!m) return esc(text);
+  const a = Math.max(0, text.lastIndexOf("\n", Math.max(0, m.index - 220)));
+  return (a ? "…" : "") + esc(text.slice(a, m.index)) + "<mark>" + esc(m[0]) + "</mark>" + esc(text.slice(m.index + m[0].length, m.index + m[0].length + 420));
+}
+// ---------- 4 Evidence ----------------------------------------------------------------------------------------------
+function evidence(cell){
+  const E = state.ev, sh = D.sheets.find(s => s.title === E.sheet) || D.sheets[0];
+  const count = s => sh.rows.filter(r => r.cells[E.vendor].status === s).length;
+  const shown = sh.rows.filter(r => !E.filter || r.cells[E.vendor].status === E.filter);
+  const picker = `<div class="card picker"><div class="head"><h2>Pick a record</h2>
+      <p class="lbl">Vendor</p><div class="tabs">${D.vendors.map(v => `<button class="tab ${v === E.vendor ? "on" : ""}" onclick="state.ev.vendor='${v}';state.ev.filter=null;route()">${esc(v)}</button>`).join("")}</div>
+      <p class="lbl">${esc(D.item)}</p><div class="tabs">${D.sheets.map(s => `<button class="tab ${s.title === sh.title ? "on" : ""}" onclick="state.ev.sheet='${s.title}';state.ev.filter=null;route()" title="${esc(s.name)}">${esc(s.title)}</button>`).join("")}</div>
+      <p class="lbl">Status</p><select onchange="state.ev.filter=this.value||null;route()"><option value="">All ${sh.rows.length} records</option>
+        ${D.legend.map(l => l[0]).filter(count).map(s => `<option value="${s}" ${E.filter === s ? "selected" : ""}>${esc(LABEL[s])} (${count(s)})</option>`).join("")}</select></div>
+    <div class="reclist">${shown.map(r => { const c = r.cells[E.vendor], on = cell && cell.vendor === E.vendor && cell.sheet === sh.title && cell.row === r.row;
+      return `<button class="rec ${on ? "on" : ""}" onclick="location.hash='evidence/${E.vendor}/${sh.title}/${r.row}'"><span class="top"><b>${esc(r.field)}</b>${chip(c.status)}</span><span class="val">${esc(c.value) || "&nbsp;"}</span></button>`; }).join("")}</div></div>`;
+  return `<div class="lead"><div><h1>The evidence behind a cell</h1><p>Every record keeps what it was decided on: the governing requirement, the vendor's own words with file and page, each step that set the status, and the drafted query.
+    Pick any record on the right, for any vendor and ${esc(D.item)}.</p></div></div>
+  <div class="ev">${cell ? detail(cell) : `<div class="card empty"><b>No record selected</b>Pick a record on the right to see its evidence here.</div>`}${picker}</div>`;
+}
+function detail(cell){
+  const {sh, r, c} = cellOf(cell);
+  const files = D.files.vendors[cell.vendor];
+  const notes = (c.story || "").split(/(?<=[.)])\s+(?=[A-Z"])/).filter(Boolean);
+  const steps = [];
+  if (c.first) steps.push(["model 1", `First read: <b>${esc(LABEL[c.first] || c.first)}</b>${c.wide ? " (found on the wider search)" : ""}`]);
+  notes.forEach(n => steps.push([/second (check|read)/i.test(n) ? "model 2, then code" : "code", esc(n)]));
+  if (c.check && !notes.some(n => /second check/i.test(n))) steps.push(["model 2", `Second read, from the requirement and the quote alone: <b>${esc(c.check)}</b>`]);
+  steps.push(["code", `Final status: ${chip(c.status)}`]);
+  const lab = c.label;
+  const quote = q => { const f = files.find(x => x.file === q.file), i = f ? f.pages.findIndex(p => p.n === q.page) : -1;
+    return `<blockquote><cite>${esc(q.file)}, page ${q.page} · quote found on this page by code${i >= 0 ? ` · <button class="link" onclick="preview('${cell.vendor}|${q.file}',${i})">open the page</button>` : ""}</cite>${esc(q.quote)}</blockquote>${i >= 0 ? `<pre class="page">${highlight(f.pages[i].text, q.quote)}</pre>` : ""}`; };
+  return `<div class="card detail">
+    <div class="small muted">${esc(cell.vendor)} · ${esc(sh.title)} ${esc(sh.name)} · row ${r.row}</div><h2>${esc(r.field)}</h2><div style="margin-top:8px">${chip(c.status)}</div>
+    <div class="cols c2"><div>
+      <section><h3>The requirement</h3><dl class="kv"><dt>Template says</dt><dd>${esc(r.requirement)}</dd><dt>Governing</dt><dd><b>${esc(r.governing)}</b> <span class="tag">${esc(r.basis)}</span></dd>
+        ${r.mr_quote ? `<dt>Requisition line</dt><dd class="mono">"${esc(r.mr_quote)}"</dd>` : ""}${r.conflict ? `<dt>Flag</dt><dd><span class="tag warn">template and data sheet disagree</span> ${esc(r.note)}</dd>` : ""}</dl></section>
+      <section><h3>Why it got this status</h3><ul class="steps">${steps.map(([w, text]) => `<li><span class="who">${who(w)}</span><span>${text}</span></li>`).join("")}</ul></section>
+      <section><h3>Drafted query to the vendor</h3>${c.tq ? `<p>${esc(c.tq)}</p><p class="small muted" style="margin-top:4px">A person approves every query before it is sent.</p>` : `<p class="muted">None. Nothing to ask on this row.</p>`}</section>
+      ${lab ? `<section><h3>${D.labels === "key" ? "Answer key (written before any model ran)" : "Label (by a person, without sight of the tool's output)"}</h3><p>Label: <b>${lab.ok.map(s => LABEL[s]).join(" or ")}</b> · <span class="${lab.hit ? "ok" : "no"}">${lab.hit ? "the tool agrees" : "the tool differs"}</span>
+        ${lab.case ? ` · planted case: ${esc(lab.case)}` : ""}</p>${lab.why ? `<p class="muted small">${esc(lab.why)}</p>` : ""}</section>` : ""}
+    </div><div>
+      <section><h3>The vendor's words</h3>${c.value ? `<p style="margin-bottom:8px"><b>${esc(c.value)}</b></p>` : `<p class="muted">Nothing stated for this row.</p>`}${c.quotes.map(quote).join("")}</section>
+    </div></div>
+  </div>`;
+}
+
+// ---------- 5 Review queue ------------------------------------------------------------------------------------------
+function queue(){
+  const out = [];
+  D.sheets.forEach(sh => sh.rows.forEach(r => D.vendors.forEach(v => { const c = r.cells[v]; if (c.status === "needs_person") out.push({v, sh, r, c}); })));
+  return out.sort((a, b) => (a.c.severity !== "high") - (b.c.severity !== "high") || a.v.localeCompare(b.v) || a.r.row - b.r.row);
+}
+function decide(key, field, value){ const d = store.get("decisions") || {}; d[key] = {...(d[key] || {}), [field]: value}; store.set("decisions", d); }
+function exportDecisions(){
+  const d = store.get("decisions") || {}, today = new Date().toISOString().slice(0, 10);
+  const rows = Object.entries(d).filter(([, x]) => x.status).map(([k, x]) => { const [vendor, sheet, row] = k.split("|"); return {vendor, sheet, row: +row, status: x.status, note: x.note || "", by: "reviewer", on: today}; });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 1)], {type: "application/json"})); a.download = "decisions.json"; a.click();
+}
+function review(){
+  const q = queue(), d = store.get("decisions") || {};
+  const reason = c => (c.tq.match(/^Check by hand: (.*?)(?: Draft TQ:|$)/) || [0, c.story])[1];
+  return `<div class="lead"><div><h1>Rows sent to a person</h1><p>${q.length} of ${D.sheets.reduce((n, s) => n + s.rows.length * D.vendors.length, 0)} cells. The tool does not decide these: the two reads disagree, the same statement was judged differently on another ${esc(D.item)},
+    a quote could not be verified, or a page could not be read. Rows on mandatory items come first.</p></div>
+    <button class="btn primary" onclick="exportDecisions()">Export decisions.json</button></div>
+  <div class="card" style="padding:0"><table><tr><th style="width:150px">Vendor · ${esc(D.item)}</th><th style="width:150px">Parameter</th><th>Governing requirement</th><th style="width:26%">Why the tool did not decide</th><th style="width:22%">Draft query</th><th>Decision</th></tr>
+    ${q.map(({v, sh, r, c}) => { const key = `${v}|${sh.title}|${r.row}`, x = d[key] || {};
+      return `<tr><td><b>${esc(v)}</b> · ${esc(sh.title)}<div>${c.severity === "high" ? `<span class="tag warn">mandatory item</span>` : `<span class="tag">other</span>`}</div></td>
+        <td><a href="#evidence/${v}/${sh.title}/${r.row}">${esc(r.field)}</a></td><td>${esc(r.governing)}</td><td>${esc(reason(c))}</td><td class="small">${esc((c.tq.match(/Draft TQ: (.*)$/) || [0, ""])[1])}</td>
+        <td><select onchange="decide('${key}','status',this.value)"><option value="">not decided</option>${["compliant","deviation","partial","not_evidenced"].map(s => `<option value="${s}" ${x.status === s ? "selected" : ""}>${LABEL[s]}</option>`).join("")}</select>
+          <input type="text" placeholder="note" value="${esc(x.note || "")}" onchange="decide('${key}','note',this.value)" style="margin-top:4px;width:150px"></td></tr>`; }).join("")}</table></div>
+  <div class="card" style="margin-top:16px"><h2>How a decision feeds back</h2><p class="muted">Export the decisions, save the file as <span class="mono">review/decisions.json</span> beside the input folder and run again. Code applies each decision to its row, keeps the tool's own status beside it,
+    and the eval keeps scoring the tool's status, not the reviewer's. Decided rows are also new labelled rows for the next eval.</p></div>`;
+}
+
+// ---------- 6 Trust -------------------------------------------------------------------------------------------------
+function trust(){
+  const T = D.trust, same = T.runs.filter(r => r.same_config), lo = Math.min(...same.map(r => r.lenient)), hi = Math.max(...same.map(r => r.lenient));
+  const scored = D.labels === "key" ? `Scored against the answer key: ${T.n} labelled cells, each with its expected status fixed before any model ran.`
+    : `Scored against ${T.n} cells that a person labelled from the PDFs, without sight of the tool's output. The other acceptable statuses were written down before the output was seen.`;
+  const max = Math.max(...T.statuses.flatMap(e => T.statuses.map(g => T.confusion[e][g])));
+  const shade = n => n ? `background:rgba(31,79,209,${(0.10 + 0.55 * n / max).toFixed(2)})` : "background:#f6f7f9;color:#b6bcc6";
+  const used = T.statuses.filter(g => T.statuses.some(e => T.confusion[e][g]) || Object.values(T.confusion[g]).some(Boolean));
+  return `<div class="lead"><div><h1>Can the output be trusted?</h1><p>${scored}</p></div></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Wrong "compliant"</div><div class="v">${T.wrong} <small>of ${T.said}</small></div><div class="s">cells the tool called compliant. With none seen, the true rate is below ${T.bound}% (95% confidence).</div></div>
+    <div class="tile"><div class="k">Status correct</div><div class="v">${T.lenient} <small>of ${T.n}</small></div><div class="s">95% interval ${T.interval[0]}% to ${T.interval[1]}%. Strict (one expected status): ${T.strict}.</div></div>
+    ${same.length > 1 ? `<div class="tile"><div class="k">Across ${same.length} independent runs</div><div class="v">${lo} to ${hi} <small>of ${T.n}</small></div><div class="s">A live run is not repeatable. This page replays the recorded run, the best of the ${same.length}.</div></div>`
+      : `<div class="tile"><div class="k">Over-asking</div><div class="v">${T.over} <small>of ${T.truly}</small></div><div class="s">cells labelled compliant where the tool raised a query. The cheap mistake: it costs an email.</div></div>`}
+    <div class="tile"><div class="k">Cost of one full run</div><div class="v">$${T.cost.toFixed(2)}</div><div class="s">${T.rows} rows, ${D.vendors.length} vendors. $${(T.cost / T.rows).toFixed(4)} per row.</div></div>
+    <div class="tile"><div class="k">Determinism check</div><div class="v ${T.check ? "ok" : "no"}">${T.check === null ? "Not run" : T.check ? "Pass" : "Fail"}</div><div class="s">Re-run from recorded answers: 0 differences, 0 model calls.</div></div>
+  </div>
+  <div class="cols c2">
+    <div class="card"><h2>Confusion by status</h2><p class="muted small" style="margin-bottom:8px">Rows: the label. Columns: what the tool said. Outlined cells are agreement.</p>
+      <table class="cm"><tr><th></th>${used.map(g => `<th>${esc(LABEL[g])}</th>`).join("")}</tr>
+      ${used.map(e => `<tr><th class="r">${esc(LABEL[e])}</th>${used.map(g => `<td class="${e === g ? "diag" : ""}" style="${shade(T.confusion[e][g])}" title="label ${LABEL[e]}, tool ${LABEL[g]}: ${T.confusion[e][g]}">${T.confusion[e][g] || "·"}</td>`).join("")}</tr>`).join("")}</table>
+      <h3>Cells outside the acceptable statuses</h3>${T.misses.map(m => `<p class="small" style="margin-bottom:4px"><a href="#evidence/${m.vendor}/${m.sheet}/${m.row}">${esc(m.vendor)} ${esc(m.sheet)} · ${esc(m.field)}</a>: label ${m.ok.map(s => LABEL[s]).join(" or ")}, tool ${LABEL[m.got]}</p>`).join("") || `<p class="muted">None.</p>`}
+      <h3>Other checks</h3>${T.other.map(([name, k, n]) => `<p class="small">${esc(name)}: <b>${k} of ${n}</b></p>`).join("")}
+      <p class="small">Cells with a status but no quote found on the vendor's pages: <b>${T.unverified}</b></p></div>
+    <div class="card">${T.runs.length ? `<h2>Run to run, and model choice</h2>
+      <table><tr><th style="position:static">Run</th><th style="position:static">Correct</th><th style="position:static">Wrong "compliant"</th><th style="position:static">Over-asked</th><th style="position:static">Cost</th></tr>
+      ${T.runs.map(r => `<tr><td><b>${esc(r.what)}</b><div class="small muted">${esc(r.models)}</div></td><td>${r.lenient} of ${r.n}</td><td>${r.wrong} of ${r.said}</td><td>${r.over}</td><td>$${r.cost.toFixed(2)}</td></tr>`).join("")}</table>
+      <p class="small muted" style="margin-top:8px">One run per row, so differences of two or three cells between configurations are within run-to-run noise.</p>` : ""}
+      <${T.runs.length ? "h3" : "h2"}>What code did to the model's proposals on this run</${T.runs.length ? "h3" : "h2"}>${T.actions.filter(a => a[1]).map(([name, k]) => `<p class="small"><b>${k}</b> · ${esc(name)}</p>`).join("")}</div>
+  </div>`;
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Private material: inputs, labels, outputs and keys that are never published.
+private/
+
+# Generated output, and the ledger of real model calls made on this machine
+out/
+.spend.json
+
+# Local files
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+~$*
+
+# Notes for the author only
+OPEN_QUESTIONS.md

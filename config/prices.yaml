@@ -1,0 +1,8 @@
+# Prices in USD per million tokens. Never edit from memory: re-read the source and update as_of.
+# Used for the cost line and to enforce --budget. A model with no price here cannot be called with --live.
+as_of: "2026-11-05"
+source: https://platform.claude.com/docs/en/about-claude/pricing
+models:
+  claude-haiku-5-5:  {input: 0.10, output: 0.50}     # for prompts up to 100,000 tokens; larger prompts cost more
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+  claude-opus-5-5:   {input: 4.00, output: 20.00}

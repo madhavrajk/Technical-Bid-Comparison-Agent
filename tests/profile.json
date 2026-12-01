@@ -1,0 +1,149 @@
+{
+ "name": "Unit-test profile",
+ "item_word": "vessel",
+ "tag_pattern": "V-10[12]",
+ "requirements": {
+  "document": "requirements/requisition.pdf",
+  "front_pages": 1
+ },
+ "template": {
+  "file": "requirements/template.xlsx",
+  "first_row": 6,
+  "field_col": 1,
+  "requirement_col": 2,
+  "name_cell": "B2",
+  "name_prefix": "Equipment Name -",
+  "tag_cell": "B3",
+  "header_row": 5
+ },
+ "datasheet": {
+  "sections": [
+   "Design Data",
+   "Materials",
+   "Fabrication and Testing",
+   "Notes"
+  ],
+  "notes_section": "Notes",
+  "skip_pattern": "^(NORTHFIELD|MATERIAL DATA SHEET)"
+ },
+ "stop_words": [
+  "tank"
+ ],
+ "synonyms": [
+  [
+   "capacity|volume",
+   "capacity working volume m3 litres"
+  ],
+  [
+   "material|moc",
+   "material moc grade shell heads ends plates"
+  ],
+  [
+   "hydro|fill test",
+   "hydro hydrostatic fill test water hold"
+  ],
+  [
+   "radiograph",
+   "radiography rt spot welds dp"
+  ],
+  [
+   "gasket",
+   "gaskets spiral wound rubber"
+  ],
+  [
+   "bolting",
+   "bolting studs nuts galvanized hdg"
+  ],
+  [
+   "thickness",
+   "thickness mm course"
+  ],
+  [
+   "support",
+   "supports legs base plates"
+  ],
+  [
+   "painting",
+   "painting paint primer epoxy dft scope"
+  ],
+  [
+   "lining",
+   "lining rubber epoxy coating"
+  ],
+  [
+   "inspection",
+   "inspection third party tpi agency qc"
+  ],
+  [
+   "documentation",
+   "documentation documents drawing certificates annexure"
+  ],
+  [
+   "delivery",
+   "delivery weeks po"
+  ],
+  [
+   "warranty",
+   "warranty months dispatch commissioning"
+  ],
+  [
+   "deviation",
+   "deviation deviations annexure list compliance lieu"
+  ],
+  [
+   "temperature",
+   "temperature deg design operating"
+  ],
+  [
+   "pressure",
+   "pressure bar atmospheric atm design"
+  ],
+  [
+   "surface finish",
+   "pickled pickling passivated passivation"
+  ],
+  [
+   "name plate",
+   "name plate bracket"
+  ],
+  [
+   "code",
+   "code asme api"
+  ],
+  [
+   "level",
+   "level instrument radar"
+  ],
+  [
+   "roof",
+   "roof cone cover"
+  ]
+ ],
+ "identifier_families": [
+  {
+   "family": "SA",
+   "pattern": "\\bSA[\\s-]*(\\d{3})"
+  },
+  {
+   "family": "SS",
+   "pattern": "\\b(?:SS|TP|AISI)[\\s-]*(\\d{3}\\s?L?)\\b",
+   "loose_suffix": "L"
+  }
+ ],
+ "exclusive_qualifiers": [
+  {
+   "field_pattern": "pressure|temperature",
+   "pairs": [
+    [
+     "operating",
+     "design"
+    ]
+   ]
+  }
+ ],
+ "high_severity_pattern": "capacity|design|material|gasket|bolting|thickness|hydro|fill test|radiograph|lining|roof|deviation",
+ "prompt_hints": {
+  "check": "SA516-70 means SA 516 Gr. 70. HDG means hot-dip galvanized. TP316L means SS 316L. PO means purchase order."
+ },
+ "email_subject": "Technical queries on your offer"
+}
